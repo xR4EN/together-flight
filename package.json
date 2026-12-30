@@ -1,0 +1,17 @@
+{
+  "name": "together-flight",
+  "private": true,
+  "version": "1.0.0",
+  "description": "可自定义棋盘的本地双人飞行棋小游戏",
+  "scripts": {
+    "start": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "test": "node --test tests/*.test.cjs",
+    "build": "node scripts/prepare-ocr.cjs && node scripts/build-standalone.cjs",
+    "prepare:ocr": "node scripts/prepare-ocr.cjs"
+  },
+  "devDependencies": {
+    "@paddleocr/paddleocr-js": "0.4.2",
+    "esbuild": "0.28.2",
+    "onnxruntime-web": "1.31.1"
+  }
+}

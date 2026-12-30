@@ -1,0 +1,11 @@
+.DS_Store
+artifacts/
+node_modules/
+android/.gradle/
+android/**/build/
+android/local.properties
+android/app/src/main/assets/www/
+dist/
+android/.idea/
+vendor/ocr-assets.json
+一起飞行.html

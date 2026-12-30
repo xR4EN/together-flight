@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ed">
+  <meta name="description" content="一起飞行，一款可编辑棋盘、自动保存进度的本地双人飞行棋小游戏。">
+  <meta name="robots" content="noindex,nofollow">
+  <title>一起飞行 · 双人飞行棋</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="engine.js" defer></script>
+  <script src="image-import-core.js" defer></script>
+  <script src="ocr-runtime.js" defer></script>
+  <script src="image-import-ui.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#game-controls">跳到游戏操作</a>
+  <div class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="#page-title" aria-label="一起飞行首页"><span class="brand-mark" data-icon="plane"></span><span>一起飞行<span class="brand-sub">TOGETHER, WE GO</span></span></a>
+      <nav aria-label="游戏工具" class="header-actions">
+        <span class="local-badge"><span class="status-dot"></span>本地双人小游戏</span>
+        <button class="text-button" id="rules-button"><span data-icon="book"></span><span>玩法说明</span></button>
+        <button class="icon-button" id="sound-button" aria-label="开启音效" aria-pressed="false"><span data-icon="muted"></span></button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div><p class="eyebrow"><span class="tiny-star">✦</span> TWO PLAYERS. ONE LITTLE ADVENTURE.</p><h1 id="page-title">把日常，走成小冒险<span class="title-dot">。</span></h1><p class="intro-copy">一颗骰子，两位玩家。下一格，会遇见什么？</p></div>
+        <button class="button secondary" id="edit-toggle" aria-pressed="false"><span data-icon="pencil"></span><span>编辑棋盘</span></button>
+      </section>
+
+      <div id="edit-banner" class="edit-banner" hidden><div><strong>现在由你设计这段旅程</strong><span>点击任意格子，修改标题、内容或特殊效果。</span></div><div class="edit-tools"><button class="text-button" id="export-button"><span data-icon="download"></span>导出</button><button class="text-button" id="import-button"><span data-icon="upload"></span>导入备份</button><button class="text-button image-import-button" id="image-import-button"><span data-icon="image"></span>识别图片</button><button class="text-button" id="restore-button">恢复默认</button><button class="button small" id="edit-done">完成编辑</button></div></div>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <p id="storage-warning" class="notice" role="status" hidden></p>
+
+      <div class="game-layout">
+        <section class="map-panel" aria-labelledby="map-title">
+          <div class="map-heading"><div><div class="section-label">THE FLIGHT MAP</div><h2 id="map-title">我们的飞行地图</h2></div><div class="board-tabs" role="group" aria-label="选择棋盘"><button class="board-tab active" id="board-one" aria-pressed="true">棋盘一</button><button class="board-tab" id="board-two" aria-pressed="false">棋盘二</button></div><div class="map-meta"><span class="mini-plane" data-icon="plane"></span><span>49 个停靠点<br><small>从右下角出发，向中心前进</small></span></div></div>
+          <div class="board-scroll" id="board-scroll" tabindex="0" aria-label="飞行棋棋盘，可左右滚动">
+            <div class="board" id="board">
+              <svg class="route-line" id="route-line" aria-hidden="true" preserveAspectRatio="none"></svg>
+              <div class="board-lettering" aria-hidden="true"><span>LET’S MAKE</span><strong>little memories</strong><i>✦</i></div>
+              <div class="board-note" aria-hidden="true"><span class="note-star">✧</span><div>不用赶路<br><strong>好玩就好</strong></div><span class="note-flight" data-icon="plane"></span></div>
+              <div id="tile-layer" class="tile-layer"></div>
+              <div id="token-layer" class="token-layer" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="map-footer"><div class="legend"><span><i class="legend-dot challenge"></i>01 起点</span><span><i class="legend-dot forward"></i>47 个自填格</span><span><i class="legend-dot skip"></i>49 终点</span></div><span class="map-hint" id="map-hint">49 格 · 窄屏可左右滑动棋盘</span></div>
+        </section>
+
+        <aside class="control-column" id="game-controls" aria-label="游戏操作">
+          <section class="turn-panel" aria-labelledby="turn-title">
+            <div class="turn-top"><span class="section-label" id="round-label">准备好出发了吗</span><span class="turn-light"></span></div>
+            <h2 id="turn-title">两个人，刚刚好。</h2><p id="turn-description">选好昵称，让骰子决定下一站。</p>
+            <div class="dice-stage"><div class="dice-orbit" aria-hidden="true"></div><span class="dice-spark spark-one" aria-hidden="true">✧</span><div class="dice" id="dice" role="img" aria-label="骰子，等待投掷"><div class="dice-face" id="dice-face"></div></div><span class="dice-spark spark-two" aria-hidden="true">✦</span></div>
+            <button class="button primary roll-button" id="roll-button"><span data-icon="plane"></span><span id="roll-label">开始我们的游戏</span><span class="button-arrow">↗</span></button>
+            <p class="keyboard-hint" id="keyboard-hint">同一台设备，轮流操作</p>
+          </section>
+
+          <section class="players-panel" aria-label="玩家进度"><div class="section-heading"><h3>飞行搭档</h3><button class="text-button compact" id="names-button" aria-label="修改玩家昵称"><span data-icon="pencil"></span></button></div><div id="players-list"></div></section>
+
+          <section class="journal-panel" aria-labelledby="journal-title"><div class="section-heading"><h3 id="journal-title">旅程记录</h3><span data-icon="history"></span></div><ol id="journal"><li class="journal-empty">每一步小惊喜，都会记在这里。</li></ol></section>
+          <button class="text-button restart-button" id="restart-button"><span data-icon="restart"></span>重新开始</button>
+        </aside>
+      </div>
+      <footer class="site-footer"><span>不着急到终点，享受一起玩的每一格。</span><span id="save-status"><span data-icon="lock"></span>棋盘和进度仅保存在此浏览器</span></footer>
+    </main>
+  </div>
+
+  <dialog id="setup-dialog" class="modal setup-modal" aria-labelledby="setup-title"><form id="setup-form"><button type="button" class="close-button" data-close aria-label="关闭"><span data-icon="close"></span></button><div class="modal-symbol coral" data-icon="plane"></div><p class="eyebrow">BOARDING PASS</p><h2 id="setup-title">搭档，请登机。</h2><p class="modal-intro" id="setup-description">写下昵称，就可以开始这段小冒险。</p><label class="field-label" for="player-one"><span class="player-dot one"></span>玩家一</label><input id="player-one" name="playerOne" value="小太阳" maxlength="12" required autocomplete="off"><label class="field-label" for="player-two"><span class="player-dot two"></span>玩家二</label><input id="player-two" name="playerTwo" value="小月亮" maxlength="12" required autocomplete="off"><p id="setup-error" class="form-error" role="alert"></p><button type="submit" class="button primary full-width" id="setup-submit">一起出发 <span data-icon="arrow"></span></button><p class="dialog-footnote" id="setup-note">随机选出先手，每人轮流掷一次骰子。</p></form></dialog>
+
+  <dialog id="tile-dialog" class="modal" aria-labelledby="tile-modal-title"><button class="close-button" data-close aria-label="关闭"><span data-icon="close"></span></button><div id="tile-modal-symbol" class="modal-symbol"></div><p class="eyebrow" id="tile-modal-number"></p><h2 id="tile-modal-title"></h2><p class="challenge-copy" id="tile-modal-text"></p><div id="timer-block" class="timer-block" hidden><span id="timer-display">00:30</span><div><button class="button secondary small" id="timer-start">开始计时</button><button class="icon-button" id="timer-reset" aria-label="重置计时"><span data-icon="restart"></span></button></div></div><div class="modal-actions" id="tile-modal-actions"></div><p class="dialog-footnote" id="tile-modal-note"></p></dialog>
+
+  <dialog id="editor-dialog" class="modal editor-modal" aria-labelledby="editor-title"><form id="editor-form"><button type="button" class="close-button" data-close aria-label="关闭"><span data-icon="close"></span></button><p class="eyebrow" id="editor-number">EDIT YOUR BOARD</p><h2 id="editor-title">给这一格一点灵感</h2><label class="field-label" for="tile-kind">格子类型</label><select id="tile-kind"><option value="challenge">互动挑战</option><option value="forward">向前移动</option><option value="back">向后移动</option><option value="skip">停一轮</option><option value="reset">返回起点</option><option value="start">起点</option><option value="finish">终点</option></select><div id="amount-field" hidden><label class="field-label" for="tile-amount">移动格数</label><input type="number" id="tile-amount" min="1" max="5" value="2"></div><label class="field-label" for="tile-title">格子标题 <span>最多 20 字</span></label><input id="tile-title" maxlength="20" placeholder="留空也可以"><label class="field-label" for="tile-text">格子内容 <span id="text-count">0 / 180</span></label><textarea id="tile-text" rows="4" maxlength="180" placeholder="写下一件想一起完成的小事…"></textarea><p id="editor-error" class="form-error" role="alert"></p><button class="button primary full-width" type="submit">保存这一格 <span data-icon="check"></span></button></form></dialog>
+
+  <dialog id="rules-dialog" class="modal rules-modal" aria-labelledby="rules-title"><button class="close-button" data-close aria-label="关闭"><span data-icon="close"></span></button><div class="modal-symbol mint" data-icon="book"></div><p class="eyebrow">A LITTLE GUIDE</p><h2 id="rules-title">快乐起飞的四个步骤</h2><ol class="rules-list"><li><span>01</span><div><strong>两位搭档，一起出发</strong><p>输入昵称后随机选出先手。无需掷出 6 点，每回合都可以前进。</p></div></li><li><span>02</span><div><strong>掷骰子，遇见下一格</strong><p>按点数沿路线移动。落格后确认完成或跳过，再交给下一位。空白格可以直接继续。</p></div></li><li><span>03</span><div><strong>留意路上的小转折</strong><p>前进、后退会继续触发目的格；停一轮跳过自己的下一次行动；返回起点立即回到出发格。掷出 6 点不额外行动。</p></div></li><li><span>04</span><div><strong>先到终点，就赢啦</strong><p>到达或超过终点即可获胜。相遇时两枚棋子可停在同一格，不会互相撞回。</p></div></li></ol><div class="rules-tip"><span data-icon="pencil"></span><p>原图的两张棋盘各有 49 格，含起点和终点。进入「编辑棋盘」后点格子就能填写。编辑时暂停掷骰子，完成后继续当前游戏；可导出 JSON 留作备份。</p></div><button class="button primary full-width" data-close>明白了，去玩</button></dialog>
+
+  <dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-title"><button class="close-button" data-close aria-label="关闭"><span data-icon="close"></span></button><div class="modal-symbol butter" data-icon="restart"></div><h2 id="confirm-title"></h2><p class="modal-intro" id="confirm-text"></p><div class="modal-actions"><button class="button secondary" data-close>取消</button><button class="button primary" id="confirm-accept">确定</button></div></dialog>
+
+  <dialog id="image-import-dialog" class="modal image-import-modal" aria-labelledby="image-import-title">
+    <button type="button" class="close-button" id="image-import-close" aria-label="关闭图片识别"><span data-icon="close"></span></button>
+    <p class="eyebrow">FROM PICTURE TO PLAY</p><h2 id="image-import-title">把图片，变成我们的棋盘。</h2>
+    <p class="modal-intro">中文精细识别，全程本机处理，图片不上传。支持同款 49 格螺旋棋盘，单张或上下两张均可。</p>
+    <input type="file" id="board-image-file" accept="image/png,image/jpeg,image/webp" hidden>
+    <div id="image-pick-area" class="image-pick-area"><span data-icon="image"></span><strong>选择一张清晰的棋盘图片</strong><p>PNG、JPG 或 WebP · 最大 20 MB</p><button type="button" class="button primary" id="image-choose">选择图片</button></div>
+    <p id="image-error" class="form-error" role="alert"></p>
+    <div id="image-configure" hidden>
+      <div class="image-layout">
+        <div class="image-preview-wrap"><canvas id="image-preview" aria-label="图片棋盘范围预览；开启手动框选后可拖动选择范围"></canvas></div>
+        <div class="image-options">
+          <p class="image-detection-status" id="image-detection-status" role="status"></p>
+          <label class="field-label" for="image-scope">要识别哪张棋盘</label><select id="image-scope"></select>
+          <div id="image-target-wrap"><label class="field-label" for="image-target">导入到</label><select id="image-target"><option value="0">棋盘一</option><option value="1">棋盘二</option></select></div>
+          <p class="image-small-note" id="image-target-note"></p>
+          <details id="image-calibration"><summary>调整识别范围</summary><p class="image-small-note">框住完整的 9 × 9 棋盘，不要包含下面的玩法说明。倾斜图片请先转正。</p><div id="image-region-buttons" class="image-region-buttons"></div><button type="button" class="button secondary small" id="image-draw">手动框选</button><button type="button" class="text-button" id="image-add-region">再框一张棋盘</button><p id="image-draw-hint" class="image-small-note"></p><div class="image-coordinates"><label>X<input id="image-x" type="number" min="0" step="1"></label><label>Y<input id="image-y" type="number" min="0" step="1"></label><label>宽<input id="image-width" type="number" min="72" step="1"></label><label>高<input id="image-height" type="number" min="72" step="1"></label></div><button type="button" class="text-button" id="image-coordinates-apply">应用范围</button></details>
+          <div class="image-config-actions"><button type="button" class="button primary full-width" id="image-recognize">一键识别图片</button><button type="button" class="text-button" id="image-rechoose">换一张图片</button></div>
+        </div>
+      </div>
+    </div>
+    <div id="image-progress-wrap" class="image-progress-wrap" hidden aria-live="polite"><strong id="image-progress-title">正在准备识别…</strong><progress id="image-progress" value="0" max="100"></progress><p id="image-progress-note">正在载入本机中文字库。</p><button type="button" class="button secondary small" id="image-cancel">取消识别</button></div>
+    <div id="image-review" hidden>
+      <div class="image-review-heading"><div><h3>先看一眼，再放进棋盘</h3><p id="image-review-summary"></p></div><select id="image-review-board" aria-label="切换待校对棋盘"></select></div>
+      <label class="image-checkbox"><input type="checkbox" id="image-infer-effects" checked>自动设置识别出的前进、后退、停一轮和返回起点效果</label>
+      <p class="image-small-note">原图小字或压缩可能造成误识别。黄色标记建议重点核对；空白结果保留现有内容，不会清空格子。点击文字即可改正。</p>
+      <div id="image-review-list" class="image-review-list"></div>
+      <div class="image-review-actions"><button type="button" class="button secondary" id="image-back">返回调整范围</button><button type="button" class="button primary" id="image-apply">确认导入棋盘</button></div>
+      <p class="dialog-footnote">仅替换对应格子的内容和效果，棋子位置、玩家与当前回合保留。</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="sr-only" id="announcement" aria-live="polite"></div>
+</body>
+</html>
