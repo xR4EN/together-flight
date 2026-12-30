@@ -1,6 +1,6 @@
 # 一起飞行
 
-[![下载量](https://img.shields.io/github/downloads/xR4EN/together-flight/total?label=%E4%B8%8B%E8%BD%BD%E9%87%8F&color=brightgreen)](https://github.com/xR4EN/together-flight/releases)
+<a href="https://github.com/xR4EN/together-flight/releases"><img src="https://flight-stats-card.pages.dev/downloads.svg" alt="一起飞行下载统计" width="760"></a>
 
 可离线运行的双人飞行棋。打开构建生成的 `一起飞行.html` 即可，无需安装依赖或连接网络。
 
